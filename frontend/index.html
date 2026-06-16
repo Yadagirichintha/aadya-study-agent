@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Aadya – Study Agent</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"/>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="window._katexReady=true"></script>
+<style>
+:root{
+  --primary:#4f46e5;--accent:#7c3aed;
+  --success:#16a34a;--warn:#d97706;--danger:#dc2626;
+  --bg:#0f0f1a;--card:#1a1a2e;--panel:#16213e;
+  --border:#2d2d4a;--text:#e2e8f0;--muted:#94a3b8;
+  --purple:#a78bfa;--pink:#f472b6;--teal:#2dd4bf;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI','Noto Sans Devanagari',system-ui,sans-serif;background:var(--bg);color:var(--text);height:100vh;display:flex;flex-direction:column;overflow:hidden}
+
+header{background:linear-gradient(135deg,#1a1a2e,#16213e);border-bottom:1px solid var(--border);padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:36px;height:36px;border-radius:9px;background:linear-gradient(135deg,var(--primary),var(--accent));display:grid;place-items:center;font-size:17px;flex-shrink:0}
+.brand-text h1{font-size:15px;font-weight:700;background:linear-gradient(90deg,var(--purple),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;white-space:nowrap}
+.brand-text p{font-size:10px;color:var(--muted)}
+.hright{display:flex;align-items:center;gap:7px;flex-shrink:0}
+.spill{font-size:11px;color:var(--muted);background:var(--panel);border:1px solid var(--border);padding:4px 10px;border-radius:20px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vbtn{background:var(--panel);border:1px solid var(--border);border-radius:7px;padding:5px 10px;cursor:pointer;font-size:12px;color:var(--muted);transition:all .2s;display:flex;align-items:center;gap:4px}
+.vbtn:hover{border-color:var(--teal);color:var(--text)}
+.vbtn.on{border-color:var(--teal);color:var(--teal);background:rgba(45,212,191,.1)}
+.vbtn.listening{border-color:#ef4444;color:#ef4444;background:rgba(239,68,68,.1);animation:pulse .8s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+main{flex:1;display:flex;overflow:hidden}
+
+aside{width:258px;background:var(--card);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto}
+.sb{padding:12px;border-bottom:1px solid var(--border)}
+.sb h3{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:8px}
+
+.upzone{border:2px dashed var(--border);border-radius:10px;padding:14px;text-align:center;cursor:pointer;transition:all .2s;position:relative}
+.upzone:hover,.upzone.drag{border-color:var(--primary);background:rgba(79,70,229,.08)}
+.upzone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.upzone .uico{font-size:22px;margin-bottom:3px}
+.upzone p{font-size:11px;color:var(--muted)}
+.upzone .fmt{font-size:10px;color:var(--primary);margin-top:2px}
+.upzone.loaded{background:rgba(22,163,74,.08);border-color:#16a34a;border-style:solid}
+.fname{font-size:11px;color:#4ade80;font-weight:600;margin-top:4px;word-break:break-all;display:none}
+
+/* SELECTION PANEL */
+.sel-panel{display:none}
+.sel-panel.show{display:block}
+.sel-tabs{display:flex;gap:4px;margin-bottom:8px}
+.sel-tab{flex:1;background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:5px;cursor:pointer;font-size:10px;font-weight:700;color:var(--muted);transition:all .2s;text-align:center}
+.sel-tab.active{border-color:var(--teal);color:var(--teal);background:rgba(45,212,191,.08)}
+.sel-body{display:none}
+.sel-body.active{display:block}
+.page-row{display:flex;align-items:center;gap:5px;margin-bottom:6px}
+.page-row label{font-size:11px;color:var(--muted);white-space:nowrap}
+.page-num{width:52px;background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:5px 6px;color:var(--text);font-size:12px;outline:none;text-align:center}
+.page-num:focus{border-color:var(--teal)}
+.page-info{font-size:10px;color:var(--muted);margin-bottom:6px}
+.heading-list{max-height:130px;overflow-y:auto;display:flex;flex-direction:column;gap:3px;margin-bottom:6px}
+.heading-chip{background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:5px 8px;cursor:pointer;font-size:11px;color:var(--text);transition:all .15s;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.heading-chip:hover{border-color:var(--teal);color:var(--teal)}
+.heading-chip.selected{border-color:var(--teal);background:rgba(45,212,191,.1);color:var(--teal)}
+.apply-sel{width:100%;background:linear-gradient(135deg,#0891b2,#0e7490);color:#fff;border:none;border-radius:7px;padding:7px;font-size:12px;font-weight:700;cursor:pointer;transition:opacity .2s}
+.apply-sel:hover{opacity:.88}
+.reset-sel{width:100%;background:var(--panel);border:1px solid var(--border);border-radius:7px;padding:5px;font-size:11px;color:var(--muted);cursor:pointer;margin-top:4px;transition:all .2s}
+.reset-sel:hover{border-color:var(--danger);color:#f87171}
+.sel-status{font-size:10px;color:var(--teal);margin-top:5px;text-align:center;min-height:14px}
+
+.tta{width:100%;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:6px 9px;color:var(--text);font-size:12px;outline:none;resize:none;font-family:inherit}
+.tta:focus{border-color:var(--primary)}
+
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.mbtn{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:6px 3px;cursor:pointer;text-align:center;transition:all .15s;color:var(--text)}
+.mbtn:hover{border-color:var(--primary);background:rgba(79,70,229,.12)}
+.mbtn.active{border-color:var(--primary);background:rgba(79,70,229,.22);color:var(--purple)}
+.mbtn .mi{font-size:15px;display:block;margin-bottom:2px}
+.mbtn .ml{font-size:10px;font-weight:600}
+
+.gbtn{width:100%;background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;border:none;border-radius:9px;padding:9px;font-size:13px;font-weight:700;cursor:pointer;margin-top:6px;transition:opacity .2s}
+.gbtn:hover{opacity:.88}
+.gbtn:disabled{opacity:.35;cursor:not-allowed}
+.tbtn{width:100%;background:linear-gradient(135deg,#0891b2,#7c3aed);color:#fff;border:none;border-radius:9px;padding:9px;font-size:13px;font-weight:700;cursor:pointer;margin-top:5px;transition:opacity .2s}
+.tbtn:hover{opacity:.88}
+.tbtn:disabled{opacity:.35;cursor:not-allowed}
+
+.ttypes{display:flex;gap:5px;margin-bottom:6px}
+.ttbtn{flex:1;background:var(--panel);border:1px solid var(--border);border-radius:7px;padding:6px;cursor:pointer;font-size:11px;font-weight:600;color:var(--muted);transition:all .2s}
+.ttbtn.active{border-color:#f59e0b;background:rgba(245,158,11,.12);color:#f59e0b}
+.qsel{width:100%;background:var(--panel);border:1px solid var(--border);border-radius:7px;padding:6px 9px;color:var(--text);font-size:12px;outline:none;margin-bottom:5px}
+.stbtn{width:100%;background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;border:none;border-radius:9px;padding:9px;font-size:13px;font-weight:700;cursor:pointer;transition:opacity .2s}
+.stbtn:hover{opacity:.88}
+.stbtn:disabled{opacity:.35;cursor:not-allowed}
+
+.ca{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.panel{flex:1;overflow-y:auto;padding:20px;display:none}
+.panel.active{display:block}
+.pflex{flex:1;display:none;flex-direction:column;overflow:hidden}
+.pflex.active{display:flex}
+
+.ph{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;color:var(--muted);gap:10px}
+.ph .big{font-size:56px;opacity:.22}
+.ph h2{font-size:16px;font-weight:600;color:var(--text)}
+.ph p{font-size:12px;max-width:320px;line-height:1.6}
+
+.lcard{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;max-width:840px}
+.lcard-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.lcard-title{font-size:13px;font-weight:700;color:var(--purple)}
+.rbtn{background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:4px 10px;font-size:11px;cursor:pointer;color:var(--muted);transition:all .2s}
+.rbtn:hover{border-color:var(--teal);color:var(--teal)}
+.lbody{font-size:13px;line-height:1.85;white-space:pre-wrap}
+
+/* Teach panel */
+.thdr{background:var(--card);border-bottom:1px solid var(--border);padding:9px 15px;display:flex;align-items:center;gap:9px;flex-shrink:0}
+.ttag{font-size:11px;font-weight:700;background:linear-gradient(90deg,#0891b2,#7c3aed);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.tchat{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:9px}
+.tinrow{padding:10px 14px;border-top:1px solid var(--border);display:flex;gap:7px;flex-shrink:0;background:var(--card)}
+
+/* Test panel */
+.xhdr{background:var(--card);border-bottom:1px solid var(--border);padding:9px 15px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0}
+.xnav{display:flex;align-items:center;gap:5px}
+.nbtn{background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:4px 9px;cursor:pointer;font-size:12px;color:var(--muted);transition:all .2s}
+.nbtn:hover:not(:disabled){border-color:var(--primary);color:var(--text)}
+.nbtn:disabled{opacity:.28;cursor:not-allowed}
+.pbar-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.pbar{width:150px;height:4px;background:var(--panel);border-radius:2px;overflow:hidden}
+.pfill{height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));transition:width .4s}
+.srow{display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end}
+.sbadge{border-radius:20px;padding:2px 7px;font-size:10px;font-weight:700;background:var(--panel);border:1px solid var(--border)}
+
+.xchat{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.xinrow{padding:9px 13px;border-top:1px solid var(--border);display:flex;gap:6px;flex-shrink:0;background:var(--card)}
+.rovl{background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.3);border-radius:8px;padding:8px 13px;font-size:11px;color:#f59e0b;display:none;flex-shrink:0;margin:6px 12px 0}
+.rovl.show{display:block}
+
+/* Bubbles */
+.bbl{max-width:82%;padding:10px 13px;border-radius:12px;font-size:13px;line-height:1.75;white-space:pre-wrap}
+.bbl.agent{background:var(--card);border:1px solid var(--border);align-self:flex-start}
+.bbl.agent .blbl{font-size:10px;font-weight:700;color:var(--purple);margin-bottom:2px}
+.bbl.teacher .blbl{color:var(--teal)}
+.bbl.user{background:rgba(79,70,229,.17);border:1px solid rgba(79,70,229,.33);align-self:flex-end}
+.bbl.eval{background:rgba(22,163,74,.08);border:1px solid rgba(22,163,74,.33);align-self:flex-start;max-width:100%}
+.bbl.eval .blbl{color:#4ade80}
+.bbl.pnote{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.33);align-self:flex-start}
+.bbl.pnote .blbl{color:#fbbf24}
+.bbl.ritem{background:rgba(245,158,11,.05);border:1px solid rgba(245,158,11,.22);align-self:flex-start;max-width:100%;opacity:.88}
+.bbl.ritem .blbl{color:#f59e0b}
+
+/* Inputs */
+.cin{flex:1;background:var(--panel);border:1px solid var(--border);border-radius:9px;padding:8px 11px;color:var(--text);font-size:13px;outline:none;resize:none;min-height:42px;max-height:110px;font-family:inherit}
+.cin:focus{border-color:var(--primary)}
+.cin:disabled{opacity:.38}
+.sndbtn{background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;border:none;border-radius:9px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;align-self:flex-end;white-space:nowrap}
+.sndbtn:disabled{opacity:.35;cursor:not-allowed}
+.pasbtn{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.38);color:#fbbf24;border-radius:9px;padding:8px 11px;font-size:12px;font-weight:700;cursor:pointer;align-self:flex-end;white-space:nowrap;transition:all .2s}
+.pasbtn:hover{background:rgba(245,158,11,.2)}
+.pasbtn:disabled{opacity:.28;cursor:not-allowed}
+.micbtn{background:var(--panel);border:1px solid var(--border);border-radius:9px;padding:8px 10px;font-size:15px;cursor:pointer;align-self:flex-end;transition:all .2s}
+.micbtn:hover{border-color:var(--primary)}
+.micbtn.listening{border-color:#ef4444;background:rgba(239,68,68,.1);animation:pulse .8s infinite}
+
+.frep{background:var(--card);border:1px solid #f59e0b;border-radius:12px;padding:18px;white-space:pre-wrap;font-size:13px;line-height:1.8;margin:6px 0}
+.frep h3{color:#f59e0b;margin-bottom:8px;font-size:14px}
+
+.spn-wrap{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}
+.spn{width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">📚</div>
+    <div class="brand-text">
+      <h1>Aadya's Study Agent</h1>
+      <p>AI-Powered Personal Tutor</p>
+    </div>
+  </div>
+  <div class="hright">
+    <div class="spill" id="spill">No material uploaded</div>
+    <button class="vbtn" id="lang-toggle" data-lang="en" title="Switch mic language">🇬🇧 EN</button>
+    <button class="vbtn" id="aspk-btn">🔊 Auto-speak</button>
+    <button class="vbtn" id="stop-btn" style="display:none">⏹ Stop</button>
+  </div>
+</header>
+
+<main>
+  <aside>
+    <!-- UPLOAD -->
+    <div class="sb">
+      <h3>📂 Study Material</h3>
+      <div class="upzone" id="upzone">
+        <input type="file" id="filein" accept=".pdf,.docx,.doc,.txt"/>
+        <div class="uico" id="uico">📄</div>
+        <p id="utxt">Drop notes or book here</p>
+        <div class="fmt">PDF · DOCX · TXT</div>
+        <div class="fname" id="fname"></div>
+      </div>
+    </div>
+
+    <!-- SELECTION -->
+    <div class="sb sel-panel" id="sel-panel">
+      <h3>📌 Select Pages / Section</h3>
+      <div class="sel-tabs">
+        <button class="sel-tab active" data-tab="pages">📄 Pages</button>
+        <button class="sel-tab" data-tab="headings">📑 Sections</button>
+      </div>
+
+      <!-- Pages tab -->
+      <div class="sel-body active" id="sel-pages">
+        <div class="page-info" id="page-info">Total: — pages</div>
+        <div class="page-row">
+          <label>From</label>
+          <input class="page-num" type="number" id="pg-from" min="1" value="1"/>
+          <label>To</label>
+          <input class="page-num" type="number" id="pg-to" min="1" value="1"/>
+        </div>
+      </div>
+
+      <!-- Headings tab -->
+      <div class="sel-body" id="sel-headings">
+        <div class="heading-list" id="heading-list"></div>
+      </div>
+
+      <button class="apply-sel" id="apply-sel-btn">✅ Apply Selection</button>
+      <button class="reset-sel" id="reset-sel-btn">↺ Use Full Document</button>
+      <div class="sel-status" id="sel-status"></div>
+    </div>
+
+    <!-- TOPIC -->
+    <div class="sb">
+      <h3>🎯 Focus Topic (optional)</h3>
+      <textarea class="tta" id="topic" rows="2"
+        placeholder="e.g. Newton's laws, chapter 3…"></textarea>
+    </div>
+
+    <!-- LEARN MODES -->
+    <div class="sb">
+      <h3>📖 Learn Mode</h3>
+      <div class="mgrid">
+        <button class="mbtn" data-mode="explain"><span class="mi">💡</span><span class="ml">Explain</span></button>
+        <button class="mbtn" data-mode="formula"><span class="mi">🔢</span><span class="ml">Formulas</span></button>
+        <button class="mbtn" data-mode="definitions"><span class="mi">📖</span><span class="ml">Definitions</span></button>
+        <button class="mbtn" data-mode="key_points"><span class="mi">⭐</span><span class="ml">Key Points</span></button>
+        <button class="mbtn" data-mode="qa"><span class="mi">❓</span><span class="ml">Q &amp; A</span></button>
+        <button class="mbtn" data-mode="diagram"><span class="mi">🗺️</span><span class="ml">Diagrams</span></button>
+        <button class="mbtn" data-mode="language"><span class="mi">🌐</span><span class="ml">Language</span></button>
+        <button class="mbtn" data-mode="math"><span class="mi">📐</span><span class="ml">Math</span></button>
+      </div>
+      <button class="gbtn" id="learn-btn" disabled>✨ Generate</button>
+      <button class="tbtn" id="teach-btn" disabled>🎓 Teach Me (Live)</button>
+    </div>
+
+    <!-- TEST -->
+    <div class="sb">
+      <h3>📝 Test My Knowledge</h3>
+      <div class="ttypes">
+        <button class="ttbtn active" data-type="viva">🎤 Viva</button>
+        <button class="ttbtn" data-type="written">✍️ Written</button>
+      </div>
+      <select class="qsel" id="qcount">
+        <option value="5">5 Questions</option>
+        <option value="10">10 Questions</option>
+        <option value="15">15 Questions</option>
+      </select>
+      <button class="stbtn" id="starttest-btn" disabled>🚀 Start Test</button>
+    </div>
+  </aside>
+
+  <div class="ca">
+    <!-- PLACEHOLDER -->
+    <div class="panel active" id="pp">
+      <div class="ph">
+        <div class="big">🎓</div>
+        <h2>Welcome, Aadya!</h2>
+        <p>Upload your notes or book on the left, then choose a learn mode, start a live teaching session, or take a test.</p>
+      </div>
+    </div>
+
+    <!-- LEARN -->
+    <div class="panel" id="pl">
+      <div class="lcard">
+        <div class="lcard-top">
+          <span class="lcard-title" id="ltitle">…</span>
+          <button class="rbtn" id="spklearn-btn">🔊 Read aloud</button>
+        </div>
+        <div class="lbody" id="lbody"></div>
+      </div>
+    </div>
+
+    <!-- TEACH -->
+    <div class="pflex" id="pt">
+      <div class="thdr">
+        <span style="font-size:15px">🎓</span>
+        <div>
+          <div class="ttag">Live Teaching Session</div>
+          <div style="font-size:10px;color:var(--muted)" id="teach-sub">Your AI teacher is ready</div>
+        </div>
+      </div>
+      <div class="tchat" id="tchat"></div>
+      <div class="tinrow">
+        <textarea class="cin" id="tin" placeholder="Reply to your teacher… (Enter to send)" rows="1" disabled></textarea>
+        <button class="micbtn" id="tmic">🎤</button>
+        <button class="sndbtn" id="tsnd" disabled>Send →</button>
+      </div>
+    </div>
+
+    <!-- TEST -->
+    <div class="pflex" id="px">
+      <div class="xhdr">
+        <div>
+          <div style="font-size:13px;font-weight:700" id="xtlbl">Viva Test</div>
+          <div style="font-size:11px;color:var(--muted)" id="xplbl">Question 1 of 5</div>
+        </div>
+        <div class="xnav">
+          <button class="nbtn" id="xback" disabled>← Back</button>
+          <button class="nbtn" id="xfwd" disabled>Next →</button>
+        </div>
+        <div class="pbar-wrap">
+          <div class="pbar"><div class="pfill" id="pfill" style="width:0%"></div></div>
+          <div class="srow" id="srow"></div>
+        </div>
+      </div>
+      <div class="rovl" id="rovl">📖 Reviewing past question — <strong>click "Next →" to return to live question</strong></div>
+      <div class="xchat" id="xchat"></div>
+      <div class="xinrow" id="xinrow">
+        <textarea class="cin" id="xin" placeholder="Type your answer… (Enter to send)" rows="1" disabled></textarea>
+        <button class="micbtn" id="xmic">🎤</button>
+        <button class="pasbtn" id="xpass" disabled>⏭️ Pass</button>
+        <button class="sndbtn" id="xsub" disabled>Submit →</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+const API = '';
+let sid = null, mode = null, testType = 'viva';
+let testSid = null, teachSid = null;
+let totalQ = 5, curQ = 1;
+let testDone = false, inReview = false;
+let autoSpeak = false;
+
+// ── Voice ──────────────────────────────────────────────────────────────────────
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+function isHindi(text) {
+  // Devanagari Unicode block: U+0900–U+097F
+  return /[ऀ-ॿ]/.test(text);
+}
+
+function renderMath(el) {
+  if (!window._katexReady || !window.renderMathInElement) return;
+  renderMathInElement(el, {
+    delimiters: [
+      { left: '$$', right: '$$', display: true  },
+      { left: '$',  right: '$',  display: false },
+      { left: '\\[', right: '\\]', display: true  },
+      { left: '\\(', right: '\\)', display: false },
+    ],
+    throwOnError: false,
+  });
+}
+
+function cleanForSpeech(text) {
+  return text
+    .replace(/\$\$[\s\S]*?\$\$/g, ' math expression ')  // block LaTeX
+    .replace(/\$[^$\n]+\$/g, ' math expression ')        // inline LaTeX
+    .replace(/\\[a-zA-Z]+\{[^}]*\}/g, '')               // \cmd{...}
+    .replace(/\\[a-zA-Z]+/g, '')                         // bare \cmd
+    .replace(/[{}]/g, '')                                // LaTeX braces
+    .replace(/#{1,6}\s*/g, '')                           // headings
+    .replace(/\*{1,3}([^*]*)\*{1,3}/g, '$1')            // bold/italic
+    .replace(/`[^`]*`/g, '')                             // inline code
+    .replace(/^[-•*]\s+/gm, '')                          // bullets
+    .replace(/^\d+\.\s+/gm, '')                          // numbered lists
+    .replace(/[_~>|\\]/g, '')                            // misc symbols
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+function speak(text) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(cleanForSpeech(text));
+  const hindi = isHindi(text);
+  u.lang = hindi ? 'hi-IN' : 'en-US';
+  u.rate = hindi ? 0.9 : 0.95;
+  u.pitch = 1.0;
+  const vv = window.speechSynthesis.getVoices();
+  if (hindi) {
+    const v = vv.find(x => x.lang === 'hi-IN') || vv.find(x => x.lang.startsWith('hi'));
+    if (v) u.voice = v;
+  } else {
+    const v = vv.find(x => x.lang.startsWith('en') && /female|zira|samantha|karen/i.test(x.name))
+            || vv.find(x => x.lang.startsWith('en'));
+    if (v) u.voice = v;
+  }
+  window.speechSynthesis.speak(u);
+}
+function stopSpeak() { window.speechSynthesis && window.speechSynthesis.cancel(); }
+function maybeSpeak(t) { if (autoSpeak) speak(t); }
+
+document.getElementById('lang-toggle').addEventListener('click', () => {
+  const btn = document.getElementById('lang-toggle');
+  const isHi = btn.dataset.lang === 'en';
+  btn.dataset.lang = isHi ? 'hi' : 'en';
+  btn.textContent = isHi ? '🇮🇳 HI' : '🇬🇧 EN';
+  btn.classList.toggle('on', isHi);
+});
+
+document.getElementById('aspk-btn').addEventListener('click', () => {
+  autoSpeak = !autoSpeak;
+  const b = document.getElementById('aspk-btn');
+  b.classList.toggle('on', autoSpeak);
+  b.textContent = autoSpeak ? '🔊 Auto-speak ON' : '🔊 Auto-speak';
+  document.getElementById('stop-btn').style.display = autoSpeak ? 'flex' : 'none';
+});
+document.getElementById('stop-btn').addEventListener('click', stopSpeak);
+document.getElementById('spklearn-btn').addEventListener('click', () => speak(document.getElementById('lbody').textContent));
+
+function mkMic(micBtn, inputEl) {
+  if (!SR) { micBtn.disabled = true; micBtn.title = 'Not supported'; return; }
+  // Use hi-IN when the lang toggle is Hindi, else en-US
+  function startRec() {
+    const r = new SR();
+    r.lang = document.getElementById('lang-toggle').dataset.lang === 'hi' ? 'hi-IN' : 'en-US';
+    r.interimResults = false;
+    r.onstart = () => { micBtn.classList.add('listening'); micBtn.textContent = '🔴'; };
+    r.onend   = () => { micBtn.classList.remove('listening'); micBtn.textContent = '🎤'; on = false; };
+    r.onresult = e => {
+      const t = e.results[0][0].transcript;
+      inputEl.value += (inputEl.value ? ' ' : '') + t;
+      inputEl.dispatchEvent(new Event('input'));
+    };
+    r.start();
+    return r;
+  }
+  let on = false, rec = null;
+  micBtn.addEventListener('click', () => {
+    if (on) { rec && rec.stop(); }
+    else { on = true; rec = startRec(); }
+  });
+}
+mkMic(document.getElementById('tmic'), document.getElementById('tin'));
+mkMic(document.getElementById('xmic'), document.getElementById('xin'));
+
+// ── Upload ─────────────────────────────────────────────────────────────────────
+const upzone = document.getElementById('upzone');
+document.getElementById('filein').addEventListener('change', e => { if(e.target.files[0]) doUpload(e.target.files[0]); });
+upzone.addEventListener('dragover', e => { e.preventDefault(); upzone.classList.add('drag'); });
+upzone.addEventListener('dragleave', () => upzone.classList.remove('drag'));
+upzone.addEventListener('drop', e => { e.preventDefault(); upzone.classList.remove('drag'); if(e.dataTransfer.files[0]) doUpload(e.dataTransfer.files[0]); });
+
+async function doUpload(file) {
+  const fd = new FormData(); fd.append('file', file);
+  setUI('uico','⏳'); setUI('utxt','Uploading…');
+  try {
+    const r = await fetch('/upload', { method:'POST', body:fd });
+    if (!r.ok) throw new Error((await r.json()).detail);
+    const d = await r.json();
+    sid = d.session_id;
+    upzone.classList.add('loaded');
+    setUI('uico','✅'); setUI('utxt','Loaded!');
+    const fn = document.getElementById('fname');
+    fn.textContent = d.filename; fn.style.display = 'block';
+    document.getElementById('spill').textContent = '📄 ' + d.filename;
+    document.getElementById('learn-btn').disabled = !mode;
+    document.getElementById('teach-btn').disabled = false;
+    document.getElementById('starttest-btn').disabled = false;
+    setupSelectionPanel(d.total_pages, d.headings);
+  } catch(e) {
+    setUI('uico','❌'); setUI('utxt', e.message);
+    setTimeout(() => { setUI('uico','📄'); setUI('utxt','Drop notes or book here'); }, 3000);
+  }
+}
+
+// ── Selection Panel ─────────────────────────────────────────────────────────
+let selHeading = null;
+
+function setupSelectionPanel(totalPages, headings) {
+  // Show panel
+  document.getElementById('sel-panel').classList.add('show');
+
+  // Pages tab
+  document.getElementById('page-info').textContent = `Total: ${totalPages} page${totalPages!==1?'s':''}`;
+  document.getElementById('pg-from').value = 1;
+  document.getElementById('pg-from').max = totalPages;
+  document.getElementById('pg-to').value = totalPages;
+  document.getElementById('pg-to').max = totalPages;
+
+  // Headings tab
+  selHeading = null;
+  const list = document.getElementById('heading-list');
+  list.innerHTML = '';
+  if (headings.length === 0) {
+    list.innerHTML = '<div style="font-size:11px;color:var(--muted);padding:4px">No sections detected</div>';
+  } else {
+    headings.forEach(h => {
+      const btn = document.createElement('button');
+      btn.className = 'heading-chip';
+      btn.textContent = h;
+      btn.title = h;
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.heading-chip').forEach(c => c.classList.remove('selected'));
+        btn.classList.add('selected');
+        selHeading = h;
+      });
+      list.appendChild(btn);
+    });
+  }
+  document.getElementById('sel-status').textContent = '';
+}
+
+// Tab switching
+document.querySelectorAll('.sel-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.sel-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.sel-body').forEach(b => b.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('sel-' + tab.dataset.tab).classList.add('active');
+    selHeading = null;
+    document.querySelectorAll('.heading-chip').forEach(c => c.classList.remove('selected'));
+  });
+});
+
+// Apply selection
+document.getElementById('apply-sel-btn').addEventListener('click', async () => {
+  if (!sid) return;
+  const activeTab = document.querySelector('.sel-tab.active').dataset.tab;
+  const body = activeTab === 'headings' && selHeading
+    ? { session_id: sid, heading: selHeading }
+    : { session_id: sid,
+        page_from: parseInt(document.getElementById('pg-from').value),
+        page_to:   parseInt(document.getElementById('pg-to').value) };
+
+  document.getElementById('sel-status').textContent = '⏳ Applying…';
+  try {
+    const r = await fetch('/select', { method:'POST',
+      headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error((await r.json()).detail);
+    const d = await r.json();
+    const kb = Math.round(d.total_chars / 1024);
+    document.getElementById('sel-status').textContent = `✅ Selected ~${kb} KB`;
+    document.getElementById('spill').textContent =
+      selHeading ? `📌 ${selHeading.slice(0,22)}…` :
+      `📄 p${body.page_from}–${body.page_to}`;
+  } catch(e) {
+    document.getElementById('sel-status').textContent = '❌ ' + e.message;
+  }
+});
+
+// Reset to full document
+document.getElementById('reset-sel-btn').addEventListener('click', async () => {
+  if (!sid) return;
+  await fetch('/select', { method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ session_id: sid }) });
+  selHeading = null;
+  document.querySelectorAll('.heading-chip').forEach(c => c.classList.remove('selected'));
+  document.getElementById('sel-status').textContent = '↺ Using full document';
+  document.getElementById('spill').textContent =
+    '📄 ' + document.getElementById('fname').textContent;
+});
+
+// ── Mode ───────────────────────────────────────────────────────────────────────
+const MODE_LBL = { explain:'💡 Explanation', formula:'🔢 Formulas', definitions:'📖 Definitions',
+  key_points:'⭐ Key Points', qa:'❓ Q & A', diagram:'🗺️ Diagrams', language:'🌐 Language', math:'📐 Math' };
+
+document.querySelectorAll('.mbtn').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.mbtn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); mode = b.dataset.mode;
+    document.getElementById('learn-btn').disabled = !sid;
+  });
+});
+
+// ── Learn ──────────────────────────────────────────────────────────────────────
+document.getElementById('learn-btn').addEventListener('click', async () => {
+  if (!sid || !mode) return;
+  showP('l'); stopSpeak();
+  setUI('ltitle','⏳ Thinking…'); setUI('lbody','');
+  const topic = document.getElementById('topic').value.trim();
+  try {
+    const r = await fetch('/learn', { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ session_id:sid, mode, topic: topic||null }) });
+    if (!r.ok) throw new Error((await r.json()).detail);
+    const d = await r.json();
+    setUI('ltitle', MODE_LBL[mode]||'📚 Result');
+    const lbody = document.getElementById('lbody');
+    lbody.textContent = d.content;
+    renderMath(lbody);
+    maybeSpeak(d.content);
+  } catch(e) { setUI('ltitle','❌ Error'); setUI('lbody', e.message); }
+});
+
+// ── Teach ──────────────────────────────────────────────────────────────────────
+document.getElementById('teach-btn').addEventListener('click', startTeach);
+
+async function startTeach() {
+  if (!sid) return;
+  showP('t'); stopSpeak();
+  const topic = document.getElementById('topic').value.trim();
+  document.getElementById('teach-sub').textContent = topic ? 'Topic: '+topic : 'Based on your material';
+  clrChat('tchat');
+  setTinDisabled(true);
+  addBbl('tchat','agent', spin(), '🎓 Teacher');
+  try {
+    const r = await fetch('/teach/start', { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ session_id:sid, topic: topic||null }) });
+    if (!r.ok) throw new Error((await r.json()).detail);
+    const d = await r.json();
+    teachSid = d.teach_session_id;
+    popLast('tchat','agent', d.message, '🎓 Teacher');
+    maybeSpeak(d.message);
+    setTinDisabled(false);
+    document.getElementById('tin').focus();
+  } catch(e) { popLast('tchat','agent','❌ '+e.message,'🎓 Teacher'); }
+}
+
+document.getElementById('tsnd').addEventListener('click', sendTeach);
+document.getElementById('tin').addEventListener('keydown', e => { if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendTeach();} });
+
+async function sendTeach() {
+  const msg = document.getElementById('tin').value.trim();
+  if (!msg || !teachSid) return;
+  document.getElementById('tin').value = '';
+  setTinDisabled(true);
+  addBbl('tchat','user', msg);
+  addBbl('tchat','agent', spin(), '🎓 Teacher');
+  try {
+    const r = await fetch('/teach/chat', { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ session_id:sid, teach_session_id:teachSid, message:msg }) });
+    if (!r.ok) throw new Error((await r.json()).detail);
+    const d = await r.json();
+    popLast('tchat','agent', d.reply, '🎓 Teacher');
+    maybeSpeak(d.reply);
+  } catch(e) { popLast('tchat','agent','❌ '+e.message,'🎓 Teacher'); }
+  setTinDisabled(false);
+  document.getElementById('tin').focus();
+}
+
+function setTinDisabled(v) {
+  document.getElementById('tin').disabled = v;
+  document.getElementById('tsnd').disabled = v;
+}
+
+// ── Test types ─────────────────────────────────────────────────────────────────
+document.querySelectorAll('.ttbtn').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.ttbtn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); testType = b.dataset.type;
+  });
+});
+
+// ── Start Test ─────────────────────────────────────────────────────────────────
+document.getElementById('starttest-btn').addEventListener('click', startTest);
+
+async function startTest() {
+  if (!sid) return;
+  totalQ = parseInt(document.getElementById('qcount').value);
+  curQ = 1; testDone = false; inReview = false;
+  showP('x'); stopSpeak();
+  clrChat('xchat');
+  document.getElementById('srow').innerHTML = '';
+  setUI('xtlbl', testType==='viva'?'🎤 Viva Test':'✍️ Written Test');
+  document.getElementById('rovl').classList.remove('show');
+  document.getElementById('xinrow').style.display = 'flex';
+  setXinDisabled(true);
+  document.getElementById('xpass').disabled = true;
+  document.getElementById('xback').disabled = true;
+  document.getElementById('xfwd').disabled = true;
+  updProg(0);
+  addBbl('xchat','agent', spin());
+  try {
+    const r = await fetch('/test/start', { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ session_id:sid, test_type:testType, num_questions:totalQ }) });
+    if (!r.ok) throw new Error((await r.json()).detail);
+    const d = await r.json();
+    testSid = d.test_session_id;
+    popLast('xchat','agent', d.first_question);
+    maybeSpeak(d.first_question);
+    updProg(1);
+    setXinDisabled(false);
+    document.getElementById('xpass').disabled = false;
+    document.getElementById('xin').focus();
+  } catch(e) { popLast('xchat','agent','❌ '+e.message); }
+}
+
+// ── Submit ─────────────────────────────────────────────────────────────────────
+document.getElementById('xsub').addEventListener('click', submitAns);
+document.getElementById('xin').addEventListener('keydown', e => { if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submitAns();} });
+
+async function submitAns() {
+  if (testDone || inReview) return;
+  const ans = document.getElementById('xin').value.trim();
+  if (!ans) return;
+  document.getElementById('xin').value = '';
+  setXinDisabled(true); document.getElementById('xpass').disabled = true;
+  addBbl('xchat','user', ans);
+  addBbl('xchat','eval', spin());
+  try {
+    const r = await fetch('/test/answer', { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ session_id:sid, test_session_id:testSid, answer:ans }) });
+    if (!r.ok) throw new Error((await r.json()).detail);
+    const d = await r.json();
+    popLast('xchat','eval', d.evaluation);
+    maybeSpeak(d.evaluation);
+    if (d.score!=null) addSBadge(curQ, d.score, false);
+    document.getElementById('xback').disabled = false;
+    if (d.is_complete) {
+      testDone = true; updProg(totalQ);
+      document.getElementById('xinrow').style.display='none';
+      if (d.final_report) showReport(d.final_report);
+    } else {
+      curQ = d.question_number; updProg(curQ);
+      if (d.next_question) { addBbl('xchat','agent', d.next_question); maybeSpeak(d.next_question); }
+      setXinDisabled(false); document.getElementById('xpass').disabled = false;
+      document.getElementById('xin').focus();
+    }
+  } catch(e) {
+    popLast('xchat','eval','❌ '+e.message);
+    setXinDisabled(false); document.getElementById('xpass').disabled = false;
+  }
+}
+
+// ── Pass ───────────────────────────────────────────────────────────────────────
+document.getElementById('xpass').addEventListener('click', passQ);
+
+async function passQ() {
+  if (testDone || inReview) return;
+  setXinDisabled(true); document.getElementById('xpass').disabled = true;
+  addBbl('xchat','pnote', spin());
+  try {
+    const r = await fetch('/test/pass', { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ session_id:sid, test_session_id:testSid }) });
+    if (!r.ok) throw new Error((await r.json()).detail);
+    const d = await r.json();
+    popLast('xchat','pnote','⏭️ '+d.evaluation);
+    addSBadge(curQ, null, true);
+    document.getElementById('xback').disabled = false;
+    if (d.is_complete) {
+      testDone = true; updProg(totalQ);
+      document.getElementById('xinrow').style.display='none';
+      if (d.final_report) showReport(d.final_report);
+    } else {
+      curQ = d.question_number; updProg(curQ);
+      if (d.next_question) { addBbl('xchat','agent', d.next_question); maybeSpeak(d.next_question); }
+      setXinDisabled(false); document.getElementById('xpass').disabled = false;
+      document.getElementById('xin').focus();
+    }
+  } catch(e) {
+    popLast('xchat','pnote','❌ '+e.message);
+    setXinDisabled(false); document.getElementById('xpass').disabled = false;
+  }
+}
+
+// ── Back / Forward ─────────────────────────────────────────────────────────────
+document.getElementById('xback').addEventListener('click', goBack);
+document.getElementById('xfwd').addEventListener('click', goFwd);
+
+async function goBack() {
+  try {
+    const r = await fetch('/test/back', { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ session_id:sid, test_session_id:testSid }) });
+    if (!r.ok) throw new Error((await r.json()).detail);
+    renderNav(await r.json());
+  } catch(e) { alert(e.message); }
+}
+
+async function goFwd() {
+  try {
+    const r = await fetch('/test/forward', { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ session_id:sid, test_session_id:testSid }) });
+    if (!r.ok) throw new Error((await r.json()).detail);
+    const d = await r.json();
+    if (d.is_current) {
+      inReview = false;
+      document.getElementById('rovl').classList.remove('show');
+      document.getElementById('xfwd').disabled = true;
+      document.getElementById('xback').disabled = d.total_items === 0;
+      if (!testDone) {
+        setXinDisabled(false);
+        document.getElementById('xpass').disabled = false;
+        addBbl('xchat','agent', d.current_q_text);
+      }
+    } else { renderNav(d); }
+  } catch(e) { alert(e.message); }
+}
+
+function renderNav(d) {
+  inReview = !d.is_current;
+  document.getElementById('rovl').classList.toggle('show', inReview);
+  document.getElementById('xback').disabled = d.item_index === 0;
+  document.getElementById('xfwd').disabled = false;
+  if (inReview) { setXinDisabled(true); document.getElementById('xpass').disabled = true; }
+  const txt = `QUESTION:\n${d.question}\n\nYOUR ANSWER:\n${d.answer||'—'}\n\nEVALUATION:\n${d.evaluation||'—'}`;
+  addBbl('xchat','ritem', txt, `📖 Q${d.question_number} — Review`);
+}
+
+// ── Helpers ────────────────────────────────────────────────────────────────────
+function showP(which) {
+  ['pp','pl','pt','px'].forEach(id => {
+    const el = document.getElementById(id);
+    el.classList.remove('active');
+  });
+  const map = { p:'pp', l:'pl', t:'pt', x:'px' };
+  document.getElementById(map[which]).classList.add('active');
+}
+
+function updProg(q) {
+  const pct = totalQ ? Math.round((Math.max(q-1,0)/totalQ)*100) : 0;
+  document.getElementById('pfill').style.width = pct+'%';
+  document.getElementById('xplbl').textContent = `Question ${Math.min(q,totalQ)} of ${totalQ}`;
+}
+
+function setXinDisabled(v) {
+  document.getElementById('xin').disabled = v;
+  document.getElementById('xsub').disabled = v;
+}
+
+function addBbl(chatId, type, htmlOrText, customLabel) {
+  const chat = document.getElementById(chatId);
+  const div = document.createElement('div');
+  const teacherTypes = ['agent','eval','pnote','ritem'];
+  const lblMap = { agent:'🤖 Study Agent', eval:'✅ Evaluation', pnote:'⏭️ Skipped', ritem: customLabel||'📖 Review' };
+  // For teach chat, agent = teacher
+  const isTeach = chatId === 'tchat';
+  if (type === 'user') {
+    div.className = 'bbl user';
+    div.textContent = htmlOrText;
+  } else {
+    div.className = `bbl ${type}${isTeach&&type==='agent'?' teacher':''}`;
+    const lbl = customLabel || (isTeach && type==='agent' ? '🎓 Teacher' : lblMap[type] || '');
+    div.innerHTML = `<div class="blbl">${lbl}</div>` + htmlOrText;
+  }
+  chat.appendChild(div);
+  renderMath(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function popLast(chatId, type, text, lbl) {
+  const chat = document.getElementById(chatId);
+  if (chat.lastChild) chat.removeChild(chat.lastChild);
+  // Don't escape $ or \ — KaTeX needs raw delimiters; only escape HTML-unsafe chars
+  const safe = text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+  addBbl(chatId, type, safe, lbl);
+}
+
+function clrChat(id) { document.getElementById(id).innerHTML = ''; }
+function setUI(id, v) {
+  const el = document.getElementById(id);
+  if (el) (el.tagName==='INPUT'||el.tagName==='TEXTAREA') ? el.value=v : el.textContent=v;
+}
+
+function spin() { return '<div class="spn-wrap"><div class="spn"></div>Thinking…</div>'; }
+
+function addSBadge(q, score, passed) {
+  const row = document.getElementById('srow');
+  const s = document.createElement('span');
+  s.className = 'sbadge';
+  if (passed) { s.style.cssText='color:#fbbf24;border-color:#fbbf2444'; s.textContent=`Q${q}:⏭`; }
+  else {
+    const c = score>=8?'#4ade80':score>=5?'#f59e0b':'#f87171';
+    s.style.cssText=`color:${c};border-color:${c}44`; s.textContent=`Q${q}:${score}/10`;
+  }
+  row.appendChild(s);
+}
+
+function showReport(text) {
+  const chat = document.getElementById('xchat');
+  const div = document.createElement('div');
+  div.className = 'frep';
+  div.innerHTML = '<h3>📊 Final Report</h3>' + esc(text).replace(/\n/g,'<br>');
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+  maybeSpeak('Test complete! Here is your final report. ' + text.slice(0,250));
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+window.speechSynthesis && window.speechSynthesis.addEventListener('voiceschanged', ()=>{});
+</script>
+</body>
+</html>
